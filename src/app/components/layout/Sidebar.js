@@ -25,40 +25,55 @@ export default function Sidebar({
   onDeleteConversation,
 }) {
   const { theme, setTheme } = useTheme()
-  const [isOpen, setIsOpen] = useState(true)
+  const [isOpen, setIsOpen] = useState(false)
   const [hoveredId, setHoveredId] = useState(null)
 
   return (
     <>
-      {/* Mobile Toggle */}
+      {/* Always Visible Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed top-4 left-4 z-50 lg:hidden p-2 rounded-lg glass-effect hover:bg-white/20 dark:hover:bg-black/20 transition-colors"
+        className="fixed top-4 left-4 z-50 p-2 rounded-lg glass-effect hover:bg-white/20 dark:hover:bg-black/20 transition-colors"
+        aria-label="Toggle sidebar"
       >
         {isOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
+
+      {/* Overlay */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30"
+          />
+        )}
+      </AnimatePresence>
 
       {/* Sidebar */}
       <AnimatePresence>
         {isOpen && (
           <motion.aside
-            initial={{ x: -300, opacity: 0 }}
+            initial={{ x: -320, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            exit={{ x: -300, opacity: 0 }}
-            transition={{ type: 'spring', damping: 20 }}
-            className="fixed lg:relative w-80 h-screen z-40 flex flex-col glass-effect border-r border-gray-200/50 dark:border-gray-800/50 overflow-hidden"
+            exit={{ x: -320, opacity: 0 }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            className="fixed left-0 top-0 w-80 h-screen z-40 flex flex-col glass-effect border-r border-white/20 dark:border-white/10 overflow-hidden shadow-2xl"
           >
             {/* Header */}
-            <div className="p-4 border-b border-gray-200/50 dark:border-gray-800/50">
+            <div className="p-4 border-b border-white/20 dark:border-white/10">
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-3 mb-4"
+                className="flex items-center gap-3 mb-4 mt-12"
               >
                 <div className="relative">
-                  <Sparkles className="w-8 h-8 text-primary-500" />
+                  <Sparkles className="w-8 h-8" style={{ color: 'hsl(var(--primary))' }} />
                   <motion.div
-                    className="absolute inset-0 bg-primary-500/20 rounded-full blur-xl"
+                    className="absolute inset-0 rounded-full blur-xl"
+                    style={{ backgroundColor: 'hsl(var(--primary) / 0.2)' }}
                     animate={{
                       scale: [1, 1.2, 1],
                       opacity: [0.5, 0.8, 0.5],
@@ -84,8 +99,15 @@ export default function Sidebar({
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                onClick={onNewChat}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-primary-500 hover:bg-primary-600 text-white transition-colors shadow-lg shadow-primary-500/25"
+                onClick={() => {
+                  onNewChat()
+                  setIsOpen(false)
+                }}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white transition-colors shadow-lg"
+                style={{ 
+                  backgroundColor: 'hsl(var(--primary))',
+                  boxShadow: '0 4px 20px hsl(var(--primary) / 0.25)'
+                }}
               >
                 <Plus size={20} />
                 <span className="font-medium">New Chat</span>
@@ -125,19 +147,27 @@ export default function Sidebar({
                         transition={{ delay: index * 0.05 }}
                         onMouseEnter={() => setHoveredId(conv.id)}
                         onMouseLeave={() => setHoveredId(null)}
-                        onClick={() => onSelectConversation(conv.id)}
+                        onClick={() => {
+                          onSelectConversation(conv.id)
+                          setIsOpen(false)
+                        }}
                         className={`
                           relative group flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer
                           transition-all duration-200
                           ${currentConversationId === conv.id
-                            ? 'bg-primary-500/10 dark:bg-primary-500/20 border border-primary-500/30'
+                            ? 'border'
                             : 'hover:bg-gray-100 dark:hover:bg-gray-800/50'
                           }
                         `}
+                        style={currentConversationId === conv.id ? {
+                          backgroundColor: 'hsl(var(--primary) / 0.1)',
+                          borderColor: 'hsl(var(--primary) / 0.3)'
+                        } : {}}
                       >
                         <MessageSquare 
                           size={16} 
-                          className={currentConversationId === conv.id ? 'text-primary-500' : 'text-gray-400'}
+                          className={currentConversationId === conv.id ? '' : 'text-gray-400'}
+                          style={currentConversationId === conv.id ? { color: 'hsl(var(--primary))' } : {}}
                         />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">
@@ -173,7 +203,7 @@ export default function Sidebar({
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-gray-200/50 dark:border-gray-800/50 space-y-2">
+            <div className="p-4 border-t border-white/20 dark:border-white/10 space-y-2">
               {/* Theme Toggle */}
               <motion.button
                 whileHover={{ scale: 1.02 }}
@@ -207,17 +237,6 @@ export default function Sidebar({
           </motion.aside>
         )}
       </AnimatePresence>
-
-      {/* Overlay for mobile */}
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 lg:hidden"
-        />
-      )}
     </>
   )
 }

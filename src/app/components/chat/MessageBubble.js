@@ -16,7 +16,13 @@ export default function MessageBubble({ message, index }) {
     >
       {!isUser && (
         <div className="shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-linear-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/25">
+          <div 
+            className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg"
+            style={{
+              background: 'linear-gradient(to bottom right, hsl(var(--primary)), hsl(142.1 76.2% 26.3%))',
+              boxShadow: '0 4px 20px hsl(var(--primary) / 0.25)'
+            }}
+          >
             <Sparkles className="w-5 h-5 text-white" />
           </div>
         </div>
@@ -27,10 +33,13 @@ export default function MessageBubble({ message, index }) {
           className={`
             px-6 py-4 rounded-2xl
             ${isUser
-              ? 'bg-primary-500 text-white ml-12'
+              ? 'text-white ml-12'
               : 'bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100'
             }
           `}
+          style={isUser ? {
+            backgroundColor: 'hsl(var(--primary))'
+          } : {}}
         >
           {/* Files */}
           {message.files && message.files.length > 0 && (
@@ -66,7 +75,14 @@ export default function MessageBubble({ message, index }) {
                   ul: ({ children }) => <ul className="mb-4 space-y-2 list-disc list-inside">{children}</ul>,
                   ol: ({ children }) => <ol className="mb-4 space-y-2 list-decimal list-inside">{children}</ol>,
                   li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-                  strong: ({ children }) => <strong className="font-semibold text-primary-600 dark:text-primary-400">{children}</strong>,
+                  strong: ({ children }) => (
+                    <strong 
+                      className="font-semibold"
+                      style={{ color: 'hsl(var(--primary))' }}
+                    >
+                      {children}
+                    </strong>
+                  ),
                   code: ({ children }) => (
                     <code className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-sm font-mono">
                       {children}
@@ -91,7 +107,12 @@ export default function MessageBubble({ message, index }) {
 
       {isUser && (
         <div className="shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-linear-to-br from-gray-600 to-gray-700 flex items-center justify-center">
+          <div 
+            className="w-10 h-10 rounded-xl flex items-center justify-center"
+            style={{
+              background: 'linear-gradient(to bottom right, #4b5563, #374151)'
+            }}
+          >
             <User className="w-5 h-5 text-white" />
           </div>
         </div>

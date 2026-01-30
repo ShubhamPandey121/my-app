@@ -87,7 +87,7 @@ export default function ChatInterface({ onSearch, hasSearched, messages = [] }) 
               animate={{ opacity: 1, y: 0 }}
               className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-gray-100 dark:bg-gray-800/50 max-w-2xl"
             >
-              <Loader2 className="w-5 h-5 animate-spin text-primary-500" />
+              <Loader2 className="w-5 h-5 animate-spin" style={{ color: 'hsl(var(--primary))' }} />
               <span className="text-sm text-gray-600 dark:text-gray-400">
                 Analyzing policy impacts...
               </span>
@@ -110,9 +110,10 @@ export default function ChatInterface({ onSearch, hasSearched, messages = [] }) 
             transition={{ delay: 0.1 }}
             className="relative mb-8"
           >
-            <Sparkles className="w-20 h-20 text-primary-500" />
+            <Sparkles className="w-20 h-20" style={{ color: 'hsl(var(--primary))' }} />
             <motion.div
-              className="absolute inset-0 bg-primary-500/20 rounded-full blur-2xl"
+              className="absolute inset-0 rounded-full blur-2xl"
+              style={{ backgroundColor: 'hsl(var(--primary) / 0.2)' }}
               animate={{
                 scale: [1, 1.3, 1],
                 opacity: [0.3, 0.6, 0.3],
@@ -177,12 +178,21 @@ export default function ChatInterface({ onSearch, hasSearched, messages = [] }) 
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setQuery(example.prompt)}
-                className="p-4 rounded-xl glass-effect border border-gray-200/50 dark:border-gray-800/50 text-left hover:border-primary-500/50 transition-all group"
+                className="p-4 rounded-xl glass-effect border border-gray-200/50 dark:border-gray-800/50 text-left transition-all group"
+                style={{
+                  '--hover-border': 'hsl(var(--primary) / 0.5)'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = ''
+                }}
               >
                 <div className="flex items-start gap-3">
                   <span className="text-2xl">{example.icon}</span>
                   <div>
-                    <h3 className="font-medium mb-1 group-hover:text-primary-500 transition-colors">
+                    <h3 className="font-medium mb-1 transition-colors group-hover:text-[hsl(var(--primary))]">
                       {example.title}
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -214,9 +224,13 @@ export default function ChatInterface({ onSearch, hasSearched, messages = [] }) 
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-500/10 dark:bg-primary-500/20 border border-primary-500/30"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg border"
+                    style={{
+                      backgroundColor: 'hsl(var(--primary) / 0.1)',
+                      borderColor: 'hsl(var(--primary) / 0.3)'
+                    }}
                   >
-                    <FileText size={16} className="text-primary-500" />
+                    <FileText size={16} style={{ color: 'hsl(var(--primary))' }} />
                     <span className="text-sm font-medium">{file.name}</span>
                     <button
                       onClick={() => removeFile(index)}
@@ -233,12 +247,16 @@ export default function ChatInterface({ onSearch, hasSearched, messages = [] }) 
           <form onSubmit={handleSubmit}>
             <div
               className={`
-                relative rounded-2xl transition-all duration-300
+                relative rounded-2xl transition-all duration-300 border
                 ${isDragging 
-                  ? 'bg-primary-500/10 border-2 border-primary-500 border-dashed' 
-                  : 'bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700'
+                  ? 'border-2 border-dashed' 
+                  : 'bg-white dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'
                 }
               `}
+              style={isDragging ? {
+                backgroundColor: 'hsl(var(--primary) / 0.1)',
+                borderColor: 'hsl(var(--primary))'
+              } : {}}
               onDragOver={(e) => {
                 e.preventDefault()
                 setIsDragging(true)
@@ -288,9 +306,13 @@ export default function ChatInterface({ onSearch, hasSearched, messages = [] }) 
                       disabled={!query.trim() && files.length === 0}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="p-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg shadow-primary-500/25"
+                      className="p-2.5 rounded-xl text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg"
+                      style={{
+                        backgroundColor: 'hsl(var(--primary))',
+                        boxShadow: '0 4px 20px hsl(var(--primary) / 0.25)'
+                      }}
                     >
-                      <Send size={20} className="text-white" />
+                      <Send size={20} />
                     </motion.button>
                   </>
                 )}

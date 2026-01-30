@@ -144,7 +144,7 @@ export default function Home() {
                   hasSearched={false}
                   messages={[]}
                 />
-                <PolicyGrid />
+                
               </motion.div>
             ) : (
               <motion.div
@@ -162,6 +162,7 @@ export default function Home() {
               </motion.div>
             )}
           </AnimatePresence>
+          
         </div>
       </main>
     </div>
